@@ -1,4 +1,4 @@
-# JARVIS — V1.6.0 (lanceur, à valider)
+# JARVIS — V1.6.4 (lanceur)
 
 Publier uniquement les fichiers de ce dossier à la racine du dépôt GitHub Pages. Settings > Pages > Deploy from a branch > main > / (root). Ne jamais publier Code.gs, les données ou des secrets. Le déploiement Apps Script doit rester réservé au propriétaire. L’URL du déploiement est publique dans le lanceur, mais ne constitue pas un secret ni une autorisation.
 
