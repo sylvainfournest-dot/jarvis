@@ -24,13 +24,20 @@ function openJarvis(value){
 }
 form.addEventListener('submit',event=>{event.preventDefault();const value=token.value.trim();if(valid(value))openJarvis(value);});
 document.getElementById('disconnect').addEventListener('click',()=>{if(!forget())alert('Impossible d’effacer le jeton. Effacez les données du site dans Chrome.');frame.src='about:blank';frame.hidden=true;bar.hidden=true;document.getElementById('connectionMenu').open=false;auth.hidden=false;token.value='';token.focus();});
-// Position demandée au niveau du lanceur (haut de page, permission accordée à github.io), puis transmise à la page Météo.
-// Le message reste limité à l'origine de la page GAS.
-const GAS_ORIGIN='https://script.google.com';
-function sendPosition(){if(!navigator.geolocation||!frame.contentWindow||frame.hidden)return;navigator.geolocation.getCurrentPosition(p=>{frame.contentWindow.postMessage({jarvisGeo:true,lat:p.coords.latitude,lon:p.coords.longitude,at:Date.now()},GAS_ORIGIN);},()=>{},{enableHighAccuracy:false,timeout:10000,maximumAge:600000});}
-// Renvoie la position plusieurs fois après chaque chargement : la page GAS peut être prête après le premier envoi.
-frame.addEventListener('load',()=>{[1500,4000,8000,14000,20000].forEach(ms=>setTimeout(sendPosition,ms));});
-setInterval(sendPosition,10*60*1000);
+// Météo : la page GAS est imbriquée par Google (script.google.com puis *-script.googleusercontent.com).
+// La permission de géolocalisation ne traverse pas ces cadres : c'est la page GAS qui demande la position
+// au lanceur (window.top), le lanceur la lit en haut de page et répond uniquement à la fenêtre demandeuse.
+const GAS_PAGE_ORIGIN=/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/;
+function insideJarvisFrame(w){try{for(let i=0;i<6&&w;i++){if(w===frame.contentWindow)return true;if(w===w.parent)return false;w=w.parent;}}catch(e){}return false;}
+window.addEventListener('message',event=>{
+  const d=event.data;
+  if(!d||d.jarvisGeoRequest!==true||!event.source||!GAS_PAGE_ORIGIN.test(event.origin)||!insideJarvisFrame(event.source))return;
+  const source=event.source,origin=event.origin;
+  const reply=msg=>{try{source.postMessage(Object.assign({jarvisGeo:true},msg),origin);}catch(e){}};
+  if(!navigator.geolocation){reply({error:0});return;}
+  reply({pending:true});
+  navigator.geolocation.getCurrentPosition(p=>reply({lat:p.coords.latitude,lon:p.coords.longitude}),e=>reply({error:e&&typeof e.code==='number'?e.code:0}),{enableHighAccuracy:false,timeout:10000,maximumAge:600000});
+});
 const stored=saved();
 if(valid(stored))openJarvis(stored);
 let installPrompt;const install=document.getElementById('install');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;install.hidden=false});install.addEventListener('click',async()=>{if(!installPrompt)return;await installPrompt.prompt();installPrompt=null;install.hidden=true});window.addEventListener('appinstalled',()=>{install.hidden=true});if('serviceWorker' in navigator)navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
