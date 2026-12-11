@@ -28,7 +28,8 @@ document.getElementById('disconnect').addEventListener('click',()=>{if(!forget()
 // Le message reste limité à l'origine de la page GAS.
 const GAS_ORIGIN='https://script.google.com';
 function sendPosition(){if(!navigator.geolocation||!frame.contentWindow||frame.hidden)return;navigator.geolocation.getCurrentPosition(p=>{frame.contentWindow.postMessage({jarvisGeo:true,lat:p.coords.latitude,lon:p.coords.longitude,at:Date.now()},GAS_ORIGIN);},()=>{},{enableHighAccuracy:false,timeout:10000,maximumAge:600000});}
-frame.addEventListener('load',()=>setTimeout(sendPosition,1500));
+// Renvoie la position plusieurs fois après chaque chargement : la page GAS peut être prête après le premier envoi.
+frame.addEventListener('load',()=>{[1500,4000,8000,14000,20000].forEach(ms=>setTimeout(sendPosition,ms));});
 setInterval(sendPosition,10*60*1000);
 const stored=saved();
 if(valid(stored))openJarvis(stored);
