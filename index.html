@@ -24,6 +24,12 @@ function openJarvis(value){
 }
 form.addEventListener('submit',event=>{event.preventDefault();const value=token.value.trim();if(valid(value))openJarvis(value);});
 document.getElementById('disconnect').addEventListener('click',()=>{if(!forget())alert('Impossible d’effacer le jeton. Effacez les données du site dans Chrome.');frame.src='about:blank';frame.hidden=true;bar.hidden=true;document.getElementById('connectionMenu').open=false;auth.hidden=false;token.value='';token.focus();});
+// Position demandée au niveau du lanceur (haut de page, permission accordée à github.io), puis transmise à la page Météo.
+// Le message reste limité à l'origine de la page GAS.
+const GAS_ORIGIN='https://script.google.com';
+function sendPosition(){if(!navigator.geolocation||!frame.contentWindow||frame.hidden)return;navigator.geolocation.getCurrentPosition(p=>{frame.contentWindow.postMessage({jarvisGeo:true,lat:p.coords.latitude,lon:p.coords.longitude,at:Date.now()},GAS_ORIGIN);},()=>{},{enableHighAccuracy:false,timeout:10000,maximumAge:600000});}
+frame.addEventListener('load',()=>setTimeout(sendPosition,1500));
+setInterval(sendPosition,10*60*1000);
 const stored=saved();
 if(valid(stored))openJarvis(stored);
 let installPrompt;const install=document.getElementById('install');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;install.hidden=false});install.addEventListener('click',async()=>{if(!installPrompt)return;await installPrompt.prompt();installPrompt=null;install.hidden=true});window.addEventListener('appinstalled',()=>{install.hidden=true});if('serviceWorker' in navigator)navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
