@@ -8,6 +8,7 @@ Format : versions les plus récentes en premier. Dates au format JJ-MM-AAAA.
 - Réglage « Météo » activable dans les Réglages, comme les autres modules.
 - Lanceur : l'iframe GAS reçoit `allow="geolocation"`, pour que la position soit accordée dans la PWA.
 - Lanceur : la page Météo GAS demande la position au lanceur (`window.top.postMessage`), le lanceur la lit en haut de page (autorisation github.io) et répond uniquement à la fenêtre demandeuse, après contrôle de son origine (`*-script.googleusercontent.com`) et de son appartenance à l'iframe JARVIS. Remplace l'envoi périodique vers https://script.google.com, qui n'atteignait jamais la page GAS (imbriquée par Google sur googleusercontent). Point à tester sur appareil.
+- Bloc Météo : affiche le lieu (commune et code postal) par géocodage inverse de la Géoplateforme IGN (`data.geopf.fr/geocodage/reverse`, accès ouvert, sans clé, coordonnées arrondies à 0,01°). Lieu introuvable ou service indisponible : « Lieu non identifié », la météo reste affichée.
 
 > Numéro de version proposé par Claude, à confirmer par Sylvain.
 
