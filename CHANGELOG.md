@@ -2,6 +2,14 @@
 
 Format : versions les plus récentes en premier. Dates au format JJ-MM-AAAA.
 
+## V1.7.0 — 11-12-2026 (en recette, non publiée)
+
+- Module Météo (M5) dans le backend GAS (dépôt gas-jarvis : `Code.gs`, `Index.html`) : position du téléphone, Open-Meteo sans clé, aucun repli de localisation.
+- Réglage « Météo » activable dans les Réglages, comme les autres modules.
+- Point ouvert : l'iframe du lanceur (`index.html`) doit recevoir `allow="geolocation"` pour que la position soit accordée. Non modifié dans cette version.
+
+> Numéro de version proposé par Claude, à confirmer par Sylvain.
+
 ## V1.6.4 — 05-12-2026 (version en production)
 
 - Version affichée dans l'interface : V1.6.4 (page de connexion et barre de connexion).
