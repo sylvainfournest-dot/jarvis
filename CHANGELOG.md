@@ -7,7 +7,7 @@ Format : versions les plus récentes en premier. Dates au format JJ-MM-AAAA.
 - Module Météo (M5) dans le backend GAS (dépôt gas-jarvis : `Code.gs`, `Index.html`) : position du téléphone, Open-Meteo sans clé, aucun repli de localisation.
 - Réglage « Météo » activable dans les Réglages, comme les autres modules.
 - Lanceur : l'iframe GAS reçoit `allow="geolocation"`, pour que la position soit accordée dans la PWA.
-- Lanceur : la PWA demande la position en haut de page et la transmet à la page Météo (postMessage vers https://script.google.com), rafraîchie toutes les 10 minutes. Renvoi à 1,5 s, 4 s, 8 s, 14 s et 20 s après chargement. Point à tester sur appareil.
+- Lanceur : la page Météo GAS demande la position au lanceur (`window.top.postMessage`), le lanceur la lit en haut de page (autorisation github.io) et répond uniquement à la fenêtre demandeuse, après contrôle de son origine (`*-script.googleusercontent.com`) et de son appartenance à l'iframe JARVIS. Remplace l'envoi périodique vers https://script.google.com, qui n'atteignait jamais la page GAS (imbriquée par Google sur googleusercontent). Point à tester sur appareil.
 
 > Numéro de version proposé par Claude, à confirmer par Sylvain.
 
